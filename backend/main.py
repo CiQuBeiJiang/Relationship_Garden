@@ -173,11 +173,13 @@ def add_entry(person_id: int, body: schemas.EntryCreate, db: Session = Depends(g
                 person.birthday = date(2000, month, day)
             except ValueError:
                 pass
-    # A reply answers their open questions.
-    if body.direction == "out":
+    # An outgoing letter closes only what the user says it answered or kept.
+    if body.direction == "out" and body.resolves:
+        wanted = set(body.resolves)
         for item in person.items:
-            if item.kind == "question" and not item.done:
+            if item.id in wanted and not item.done:
                 item.done = True
+                item.resolved_by_entry_id = entry.id
 
     db.commit()
     db.refresh(person)
@@ -190,6 +192,10 @@ def delete_entry(entry_id: int, db: Session = Depends(get_db)):
     entry = db.get(models.Entry, entry_id)
     if not entry:
         raise HTTPException(status_code=404, detail="Entry not found")
+    # Deleting a letter reopens what it had answered.
+    for item in db.query(models.FollowUp).filter(models.FollowUp.resolved_by_entry_id == entry.id):
+        item.done = False
+        item.resolved_by_entry_id = None
     db.delete(entry)
     db.commit()
     return {"status": "deleted"}

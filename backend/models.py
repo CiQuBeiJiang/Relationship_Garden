@@ -8,7 +8,7 @@ topics worth bringing up, and facts about them.
 import os
 from datetime import date, datetime, timezone
 
-from sqlalchemy import (Boolean, Column, Date, DateTime, ForeignKey, Integer,
+from sqlalchemy import (inspect, text, Boolean, Column, Date, DateTime, ForeignKey, Integer,
                         String, Text, create_engine)
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 
@@ -122,6 +122,8 @@ class FollowUp(Base):
     kind = Column(String, nullable=False)        # question | promise | topic
     text = Column(Text, nullable=False)
     done = Column(Boolean, default=False)
+    # The outgoing letter that answered this question or kept this promise, if any.
+    resolved_by_entry_id = Column(Integer, ForeignKey("entries.id"), nullable=True)
     created_at = Column(DateTime, default=_now)
 
     person = relationship("Person", back_populates="items")
@@ -134,5 +136,10 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
 def init_db():
-    """Create missing tables. Never drops existing data."""
+    """Create missing tables and columns. Never drops existing data."""
     Base.metadata.create_all(bind=engine)
+    # create_all doesn't add columns to tables that already exist, so add new ones by hand.
+    cols = {c["name"] for c in inspect(engine).get_columns("follow_ups")}
+    if "resolved_by_entry_id" not in cols:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE follow_ups ADD COLUMN resolved_by_entry_id INTEGER REFERENCES entries(id)"))

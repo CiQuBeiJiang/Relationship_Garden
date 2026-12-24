@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pencil, Trash2, X } from 'lucide-react';
+import { PenLine, Pencil, Trash2, X } from 'lucide-react';
 import { deleteEntry, deletePerson, getPerson, updatePerson, type PersonDetail } from '../api';
 import Plant from './Plant';
 import { STATE_LABEL } from '../plants';
 import type { Entry } from '../api';
 import FollowUpCard from './FollowUpCard';
 import Composer from './Composer';
+import ReplyPrep from './ReplyPrep';
 
 function statusLine(p: PersonDetail): string {
   const d = p.days_since_last;
@@ -20,12 +21,13 @@ function statusLine(p: PersonDetail): string {
 
 interface Props {
   id: number;
+  reply?: boolean;
   onClose: () => void;
   onChanged: () => void;
 }
 
 /** Everything about one person, shown in the shelf's side drawer. */
-export default function PersonPanel({ id, onClose, onChanged }: Props) {
+export default function PersonPanel({ id, reply = false, onClose, onChanged }: Props) {
   const [p, setP] = useState<PersonDetail | null>(null);
   const [missing, setMissing] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -58,6 +60,19 @@ export default function PersonPanel({ id, onClose, onChanged }: Props) {
     onClose();
   };
 
+  if (reply) {
+    return (
+      <ReplyPrep p={p} onClose={onClose}
+        onBack={() => { window.location.hash = `#/shelf/${p.id}`; }}
+        onSent={(closed) => {
+          window.location.hash = `#/shelf/${p.id}`;
+          setToast(closed ? `已记下这封回信，划掉了 ${closed} 条` : '已记下这封回信');
+          setTimeout(() => setToast(null), 4000);
+          refresh();
+        }} />
+    );
+  }
+
   return (
     <div className="flex flex-col gap-5 p-6">
       <div className="flex items-start gap-4">
@@ -84,6 +99,9 @@ export default function PersonPanel({ id, onClose, onChanged }: Props) {
           {p.birthday && <span className="chip bg-sun">生日 {p.birthday.slice(5).replace('-', '/')}</span>}
         </div>
       )}
+      <a href={`#/shelf/${p.id}/reply`} className="btn bg-pink justify-center no-underline">
+        <PenLine size={18} aria-hidden="true" /> 准备给 {p.name} 回信
+      </a>
       {editing && <EditForm p={p} onDone={() => { setEditing(false); refresh(); }} />}
       {toast && <div role="status" className="rounded-2xl border-2 border-ink bg-leaf px-4 py-2.5 font-bold">{toast}</div>}
 

@@ -6,13 +6,13 @@ import Shelf from './components/Shelf';
 import AddPersonDialog from './components/AddPersonDialog';
 import PasteDialog from './components/PasteDialog';
 
-type Route = { page: 'home' } | { page: 'shelf'; personId: number | null };
+type Route = { page: 'home' } | { page: 'shelf'; personId: number | null; reply?: boolean };
 
-// Hash router: #/ (today), #/shelf, #/shelf/3 (shelf with a person open).
+// Hash router: #/ (today), #/shelf, #/shelf/3 (shelf with a person open), #/shelf/3/reply (preparing a reply).
 function readRoute(): Route {
   const h = window.location.hash;
-  const m = h.match(/^#\/(?:shelf|people)\/(\d+)/);
-  if (m) return { page: 'shelf', personId: Number(m[1]) };
+  const m = h.match(/^#\/(?:shelf|people)\/(\d+)(\/reply)?/);
+  if (m) return { page: 'shelf', personId: Number(m[1]), reply: Boolean(m[2]) };
   if (h.startsWith('#/shelf')) return { page: 'shelf', personId: null };
   return { page: 'home' };
 }
@@ -71,7 +71,7 @@ export default function App() {
       )}
 
       {data && route.page === 'home' && <Home data={data} onAdd={() => setAdding(true)} />}
-      {data && route.page === 'shelf' && <Shelf data={data} personId={route.personId} onChanged={load} onAdd={() => setAdding(true)} />}
+      {data && route.page === 'shelf' && <Shelf data={data} personId={route.personId} reply={route.reply ?? false} onChanged={load} onAdd={() => setAdding(true)} />}
 
       {data && !data.ai_available && (
         <p className="text-sm"><span className="chip bg-sun">AI 未配置：粘贴的内容会保存，但不会自动整理</span></p>

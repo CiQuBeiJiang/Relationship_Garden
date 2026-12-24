@@ -63,13 +63,23 @@ def test_dormant_after_a_month():
     assert state(pid) == "dormant"
 
 
-def test_reply_closes_open_questions():
+def test_reply_closes_only_the_questions_it_answered():
     pid = new_person()["id"]
-    client.post(f"/api/people/{pid}/items", json={"kind": "question", "text": "冬天吃什么？"})
+    q1 = client.post(f"/api/people/{pid}/items", json={"kind": "question", "text": "冬天吃什么？"}).json()["id"]
+    client.post(f"/api/people/{pid}/items", json={"kind": "question", "text": "最近在读什么？"})
     add(pid, "in", 2)
-    assert client.get(f"/api/people/{pid}").json()["open_questions"] == 1
-    add(pid, "out", 0)
-    assert client.get(f"/api/people/{pid}").json()["open_questions"] == 0
+    add(pid, "out", 1)  # a reply that names nothing closes nothing
+    assert client.get(f"/api/people/{pid}").json()["open_questions"] == 2
+    day = date.today().isoformat()
+    out = client.post(f"/api/people/{pid}/entries",
+                      json={"direction": "out", "text": "", "date": day, "resolves": [q1]}).json()
+    person = client.get(f"/api/people/{pid}").json()
+    assert person["open_questions"] == 1
+    item = next(i for i in person["items"] if i["id"] == q1)
+    assert item["done"] and item["resolved_by_entry_id"] == out["entry"]["id"]
+    # Deleting that letter reopens the question.
+    client.delete(f"/api/entries/{out['entry']['id']}")
+    assert client.get(f"/api/people/{pid}").json()["open_questions"] == 2
 
 
 def test_entry_without_ai_keeps_no_original_by_default():

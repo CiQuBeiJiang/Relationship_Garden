@@ -3,7 +3,7 @@ import type { Garden, TodayItem } from '../api';
 import Plant from './Plant';
 
 const GROUPS: { key: string; kinds: TodayItem['kind'][]; title: string; empty: string; bg: string; icon: typeof Cake; action: string }[] = [
-  { key: 'reply', kinds: ['water', 'sprout'], title: '等你回一句', empty: '没有欠着的回复，真好。', bg: 'bg-pink', icon: MessageCircle, action: '去回复' },
+  { key: 'reply', kinds: ['water', 'sprout'], title: '等你回一句', empty: '没有欠着的回复，真好。', bg: 'bg-pink', icon: MessageCircle, action: '准备回信' },
   { key: 'birthday', kinds: ['birthday'], title: '快过生日', empty: '30 天内没有人过生日。', bg: 'bg-sun', icon: Cake, action: '写祝福' },
   { key: 'dormant', kinds: ['dormant'], title: '想起很久没联系的 TA', empty: '大家最近都有联系。', bg: 'bg-white', icon: Moon, action: '问候一下' },
   { key: 'waiting', kinds: ['waiting'], title: '在等 TA', empty: '没有在等的回复。', bg: 'bg-white', icon: Send, action: '看看' },
@@ -57,7 +57,7 @@ export default function Home({ data, onAdd }: { data: Garden; onAdd: () => void 
                 <ul className="flex flex-col gap-2">
                   {items.slice(0, 3).map(t => (
                     <li key={`${t.kind}-${t.person_id}`}>
-                      <a href={`#/shelf/${t.person_id}`}
+                      <a href={g.key === 'reply' ? `#/shelf/${t.person_id}/reply` : `#/shelf/${t.person_id}`}
                         className="flex items-center gap-3 rounded-2xl border-[1.5px] border-ink bg-white/80 px-4 py-3 text-ink no-underline hover:bg-white">
                         <span className="flex min-w-0 flex-1 flex-col">
                           <span className="flex flex-wrap items-center gap-2 text-[16px] font-black">{t.title}

@@ -3,7 +3,7 @@ import { addEntry, type Direction } from '../api';
 
 const MODES: { value: Direction; label: string; hint: string }[] = [
   { value: 'in', label: 'TA 发来的', hint: '把对方的信或消息粘贴进来。AI 会记下近况、TA 问你的问题和可以聊的话题。' },
-  { value: 'out', label: '我写出的', hint: '粘贴你寄出的信，或者留空直接记一笔"已回复"。TA 之前的问题会自动划掉。' },
+  { value: 'out', label: '我写出的', hint: '粘贴你寄出的信，或者留空直接记一笔"已回复"。想勾掉这封信回答了的问题，用上面的「准备回信」。' },
   { value: 'note', label: '随手记一句', hint: '见面、打电话之后写一句话就好，比如"她下个月搬去上海"。' },
 ];
 

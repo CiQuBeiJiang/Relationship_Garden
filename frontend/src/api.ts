@@ -40,6 +40,7 @@ export interface FollowUp {
   text: string;
   done: boolean;
   entry_id?: number | null;
+  resolved_by_entry_id?: number | null;
 }
 
 export interface PersonDetail extends PersonSummary {
@@ -72,7 +73,7 @@ export const updatePerson = async (id: number, body: Partial<PersonInput> & { ar
   (await api.patch<PersonDetail>(`/people/${id}`, body)).data;
 export const deletePerson = async (id: number) => { await api.delete(`/people/${id}`); };
 
-export const addEntry = async (id: number, body: { direction: Direction; text: string; keep_original?: boolean }) =>
+export const addEntry = async (id: number, body: { direction: Direction; text: string; keep_original?: boolean; resolves?: number[] }) =>
   (await api.post<{ entry: Entry; person: PersonDetail; ai_used: boolean }>(`/people/${id}/entries`, body)).data;
 export const deleteEntry = async (id: number) => { await api.delete(`/entries/${id}`); };
 

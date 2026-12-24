@@ -8,6 +8,7 @@ import { STATES, STATE_LABEL, potFor } from '../plants';
 interface Props {
   data: Garden;
   personId: number | null;
+  reply: boolean;
   onChanged: () => void;
   onAdd: () => void;
 }
@@ -39,7 +40,7 @@ function Plank() {
   );
 }
 
-export default function Shelf({ data, personId, onChanged, onAdd }: Props) {
+export default function Shelf({ data, personId, reply, onChanged, onAdd }: Props) {
   const [filter, setFilter] = useState<PlantState | 'all'>('all');
   const [query, setQuery] = useState('');
 
@@ -112,7 +113,7 @@ export default function Shelf({ data, personId, onChanged, onAdd }: Props) {
           <button type="button" aria-label="关闭详情" onClick={close} className="fixed inset-0 z-40 cursor-default bg-ink/25" />
           <aside role="dialog" aria-modal="true" aria-label="联系人详情"
             className="fixed inset-y-0 right-0 z-50 w-full max-w-[500px] overflow-y-auto border-l-2 border-ink bg-sky shadow-[-6px_0_0_#111]">
-            <PersonPanel key={personId} id={personId} onClose={close} onChanged={onChanged} />
+            <PersonPanel key={personId} id={personId} reply={reply} onClose={close} onChanged={onChanged} />
           </aside>
         </>
       )}

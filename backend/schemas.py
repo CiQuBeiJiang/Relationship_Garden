@@ -12,6 +12,7 @@ class FollowUpOut(BaseModel):
     text: str
     done: bool
     entry_id: Optional[int] = None
+    resolved_by_entry_id: Optional[int] = None
 
 
 class FollowUpUpdate(BaseModel):
@@ -38,6 +39,8 @@ class EntryCreate(BaseModel):
     text: str = ""
     date: Optional[dt.date] = None
     keep_original: bool = False
+    # For an outgoing letter: the open questions/promises it answered or kept.
+    resolves: List[int] = []
 
 
 class PersonBase(BaseModel):
