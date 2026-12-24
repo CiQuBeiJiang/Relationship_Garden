@@ -71,7 +71,7 @@ def today_items(people: list[models.Person]) -> list[schemas.TodayItem]:
         elif s == "bud":
             out.append(schemas.TodayItem(kind="waiting", person_id=p.id, person_name=p.name,
                                          title=f"等 {p.name} 回复", detail=f"{days} 天前寄出" if days else "今天寄出"))
-        if p.days_to_birthday is not None and p.days_to_birthday <= 14:
+        if p.days_to_birthday is not None and p.days_to_birthday <= 30:
             out.append(schemas.TodayItem(kind="birthday", person_id=p.id, person_name=p.name,
                                          title=f"{p.name} 生日", detail="就是今天" if p.days_to_birthday == 0
                                          else f"还有 {p.days_to_birthday} 天"))
