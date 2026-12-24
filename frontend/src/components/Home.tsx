@@ -3,9 +3,9 @@ import type { Garden, TodayItem } from '../api';
 import Plant from './Plant';
 
 const GROUPS: { key: string; kinds: TodayItem['kind'][]; title: string; empty: string; bg: string; icon: typeof Cake; action: string }[] = [
-  { key: 'reply', kinds: ['water', 'sprout'], title: '该回复了', empty: '没有欠着的回复，真好。', bg: 'bg-pink', icon: MessageCircle, action: '去回复' },
+  { key: 'reply', kinds: ['water', 'sprout'], title: '等你回一句', empty: '没有欠着的回复，真好。', bg: 'bg-pink', icon: MessageCircle, action: '去回复' },
   { key: 'birthday', kinds: ['birthday'], title: '快过生日', empty: '30 天内没有人过生日。', bg: 'bg-sun', icon: Cake, action: '写祝福' },
-  { key: 'dormant', kinds: ['dormant'], title: '很久没联系', empty: '大家最近都有联系。', bg: 'bg-white', icon: Moon, action: '问候一下' },
+  { key: 'dormant', kinds: ['dormant'], title: '想起很久没联系的 TA', empty: '大家最近都有联系。', bg: 'bg-white', icon: Moon, action: '问候一下' },
   { key: 'waiting', kinds: ['waiting'], title: '在等 TA', empty: '没有在等的回复。', bg: 'bg-white', icon: Send, action: '看看' },
 ];
 
@@ -55,18 +55,23 @@ export default function Home({ data, onAdd }: { data: Garden; onAdd: () => void 
               </h2>
               {items.length === 0 ? <p className="text-[15px]">{g.empty}</p> : (
                 <ul className="flex flex-col gap-2">
-                  {items.slice(0, 4).map(t => (
+                  {items.slice(0, 3).map(t => (
                     <li key={`${t.kind}-${t.person_id}`}>
                       <a href={`#/shelf/${t.person_id}`}
                         className="flex items-center gap-3 rounded-2xl border-[1.5px] border-ink bg-white/80 px-4 py-3 text-ink no-underline hover:bg-white">
                         <span className="flex min-w-0 flex-1 flex-col">
-                          <span className="text-[16px] font-black">{t.title}</span>
+                          <span className="flex flex-wrap items-center gap-2 text-[16px] font-black">{t.title}
+                            {t.tag && <span className="chip bg-sun font-sans text-xs font-bold">{t.tag}</span>}
+                          </span>
                           {t.detail && <span className="truncate text-sm">{t.detail}</span>}
                         </span>
                         <span className="inline-flex shrink-0 items-center gap-1 text-sm font-bold">{g.action} <ArrowRight size={16} aria-hidden="true" /></span>
                       </a>
                     </li>
                   ))}
+                  {items.length > 3 && (
+                    <li><a href="#/shelf" className="inline-flex items-center gap-1 text-sm font-bold text-ink">查看全部 {items.length} 个 <ArrowRight size={16} aria-hidden="true" /></a></li>
+                  )}
                 </ul>
               )}
             </section>
@@ -80,7 +85,7 @@ export default function Home({ data, onAdd }: { data: Garden; onAdd: () => void 
           <span className="inline-flex items-center gap-1 text-sm font-bold">去看看每个人 <ArrowRight size={16} aria-hidden="true" /></span>
         </span>
         <span className="flex items-end gap-3 overflow-hidden">
-          {data.people.slice(0, 10).map(p => (
+          {data.people.slice(0, 8).map(p => (
             <span key={p.id} className="transition-transform group-hover:-translate-y-1" title={p.name}>
               <Plant state={p.plant_state} scale={70} />
             </span>

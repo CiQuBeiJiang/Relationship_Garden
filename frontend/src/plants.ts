@@ -17,3 +17,8 @@ export const STATE_HINT: Record<PlantState, string> = {
 };
 
 export const STATES: PlantState[] = ['sprout', 'bud', 'bloom', 'thirsty', 'dormant'];
+
+const POT_COLORS = ['terracotta', 'pink', 'blue'] as const;
+export type PotColor = typeof POT_COLORS[number];
+/** Stable pot colour per person, so pots don't change when states do. */
+export const potFor = (id: number): PotColor => POT_COLORS[id % POT_COLORS.length];

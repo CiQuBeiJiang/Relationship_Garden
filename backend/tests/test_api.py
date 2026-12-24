@@ -92,3 +92,19 @@ def test_data_survives_restart():
     new_person("阿杰")
     models.init_db()
     assert len(client.get("/api/people").json()) == 1
+
+
+def test_note_does_not_change_whose_turn_it_is():
+    pid = new_person()["id"]
+    add(pid, "in", 9)
+    add(pid, "note", 1, text="见面聊了聊")
+    assert state(pid) == "thirsty"
+
+
+def test_one_card_per_person_birthday_first():
+    p = new_person()
+    soon = date.today() + timedelta(days=3)
+    client.patch(f"/api/people/{p['id']}", json={"birthday": soon.replace(year=2000).isoformat()})
+    add(p["id"], "in", 9)
+    cards = [t for t in client.get("/api/garden").json()["today"] if t["person_id"] == p["id"]]
+    assert [c["kind"] for c in cards] == ["birthday"]

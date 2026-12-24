@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pencil, Trash2, X } from 'lucide-react';
-import { deletePerson, getPerson, updatePerson, type PersonDetail } from '../api';
+import { deleteEntry, deletePerson, getPerson, updatePerson, type PersonDetail } from '../api';
 import Plant from './Plant';
 import { STATE_LABEL } from '../plants';
+import type { Entry } from '../api';
 import FollowUpCard from './FollowUpCard';
 import Composer from './Composer';
 
@@ -101,6 +102,7 @@ export default function PersonPanel({ id, onClose, onChanged }: Props) {
 
       <FollowUpCard personId={p.id} kind="topic" title="回信灵感" bg="bg-white" primary={false} items={byKind('topic')} onChange={refresh} />
       <Composer personId={p.id} name={p.name} onSaved={onSaved} />
+      <History entries={p.entries} onDeleted={refresh} />
     </div>
   );
 }
@@ -129,5 +131,31 @@ function EditForm({ p, onDone }: { p: PersonDetail; onDone: () => void }) {
       <label className={`${row} col-span-2`}>喜欢（逗号分隔）<input className="field py-2" value={form.likes} onChange={set('likes')} /></label>
       <button type="submit" className="btn bg-leaf col-span-2">保存</button>
     </form>
+  );
+}
+
+const DIR_LABEL: Record<Entry['direction'], string> = { in: 'TA 发来', out: '我写出', note: '随手记' };
+
+function History({ entries, onDeleted }: { entries: Entry[]; onDeleted: () => void }) {
+  if (entries.length === 0) return null;
+  const remove = async (e: Entry) => {
+    await deleteEntry(e.id);
+    onDeleted();
+  };
+  return (
+    <details className="rounded-2xl border-2 border-ink bg-white px-4 py-3">
+      <summary className="cursor-pointer font-display text-[18px]">最近往来（{entries.length}）</summary>
+      <ul className="mt-3 flex flex-col gap-2">
+        {entries.slice(0, 20).map(e => (
+          <li key={e.id} className="flex items-start gap-3 border-t border-dashed border-ink/40 pt-2 text-sm">
+            <span className="shrink-0 font-bold">{e.date.slice(5).replace('-', '/')} · {DIR_LABEL[e.direction]}</span>
+            <span className="min-w-0 flex-1">{e.summary || '（没有摘要）'}</span>
+            <button type="button" aria-label="删除这条往来" className="shrink-0 rounded-full p-1 hover:bg-rose/40" onClick={() => remove(e)}>
+              <Trash2 size={15} aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

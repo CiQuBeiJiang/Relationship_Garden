@@ -19,6 +19,9 @@ export interface PersonSummary {
   days_since_last: number | null;
   days_to_birthday: number | null;
   last_direction: Direction | null;
+  last_exchange_direction: 'in' | 'out' | null;
+  days_since_last_exchange: number | null;
+  first_open_question: string | null;
   entry_count: number;
   open_questions: number;
 }
@@ -50,6 +53,7 @@ export interface TodayItem {
   person_name: string;
   title: string;
   detail?: string | null;
+  tag?: string | null;
 }
 
 export interface Garden {

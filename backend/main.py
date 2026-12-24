@@ -41,6 +41,9 @@ def summarize(p: models.Person) -> dict:
         likes=p.likes, note=p.note, archived=p.archived, plant_state=p.plant_state,
         days_since_last=p.days_since_last, days_to_birthday=p.days_to_birthday,
         last_direction=last.direction if last else None,
+        last_exchange_direction=p.last_exchange.direction if p.last_exchange else None,
+        days_since_last_exchange=p.days_since_last_exchange,
+        first_open_question=p.first_open_question,
         entry_count=len([e for e in p.entries if e.direction in ("in", "out")]),
         open_questions=len([i for i in p.items if i.kind == "question" and not i.done]),
     )
@@ -55,28 +58,39 @@ def detail(p: models.Person) -> schemas.PersonDetail:
 
 
 def today_items(people: list[models.Person]) -> list[schemas.TodayItem]:
+    """One card per person, in the group that matters most for them right now.
+
+    Priority: birthday within 7 days, then a reply you owe, then birthday within
+    30 days, then gone quiet, then waiting on them. A nearby birthday rides
+    along as a tag on whatever card the person ends up in.
+    """
     out = []
     for p in people:
-        s, days = p.plant_state, p.days_since_last
-        first_q = next((i.text for i in p.items if i.kind == "question" and not i.done), None)
-        if s == "thirsty":
-            out.append(schemas.TodayItem(kind="water", person_id=p.id, person_name=p.name,
-                                         title=f"和 {p.name} 已 {days} 天没有继续聊", detail=first_q and f"TA 问：{first_q}"))
-        elif s == "sprout" and p.last_entry and p.last_entry.direction == "in":
-            out.append(schemas.TodayItem(kind="sprout", person_id=p.id, person_name=p.name,
-                                         title=f"回 {p.name}", detail=f"{days} 天前来信" if days else "今天来信"))
+        s, bday = p.plant_state, p.days_to_birthday
+        bday_text = None if bday is None else ("今天生日" if bday == 0 else f"{bday} 天后生日")
+        owes = p.last_exchange is not None and p.last_exchange.direction == "in" and s in ("thirsty", "sprout")
+        d = p.days_since_last_exchange
+        q = p.first_open_question
+
+        def card(kind, title, detail, rank, tag=None):
+            return (rank, schemas.TodayItem(kind=kind, person_id=p.id, person_name=p.name,
+                                            title=title, detail=detail, tag=tag))
+
+        if bday is not None and bday <= 7:
+            out.append(card("birthday", f"{p.name} {bday_text}", "可以写几句祝福", 0))
+        elif owes:
+            title = f"和 {p.name} 已 {d} 天没有继续聊" if s == "thirsty" else f"{p.name} 发来了消息"
+            detail = f"TA 问：{q}" if q else ("今天收到" if not d else f"{d} 天前收到")
+            out.append(card("water" if s == "thirsty" else "sprout", title, detail, 1,
+                            bday_text if bday is not None and bday <= 30 else None))
+        elif bday is not None and bday <= 30:
+            out.append(card("birthday", f"{p.name} {bday_text}", "提前准备一下", 2))
         elif s == "dormant":
-            out.append(schemas.TodayItem(kind="dormant", person_id=p.id, person_name=p.name,
-                                         title=f"问候一下 {p.name}", detail=f"{days} 天没有往来"))
+            out.append(card("dormant", f"想起 {p.name} 了吗", f"{p.days_since_last} 天没有往来", 3))
         elif s == "bud":
-            out.append(schemas.TodayItem(kind="waiting", person_id=p.id, person_name=p.name,
-                                         title=f"等 {p.name} 回复", detail=f"{days} 天前寄出" if days else "今天寄出"))
-        if p.days_to_birthday is not None and p.days_to_birthday <= 30:
-            out.append(schemas.TodayItem(kind="birthday", person_id=p.id, person_name=p.name,
-                                         title=f"{p.name} 生日", detail="就是今天" if p.days_to_birthday == 0
-                                         else f"还有 {p.days_to_birthday} 天"))
-    order = {"water": 0, "birthday": 1, "sprout": 2, "dormant": 3, "waiting": 4}
-    return sorted(out, key=lambda t: order[t.kind])
+            out.append(card("waiting", f"等 {p.name} 回复", "今天回的" if not d else f"{d} 天前回的", 4))
+    out.sort(key=lambda r: (r[0], r[1].person_name))
+    return [item for _, item in out]
 
 
 # --- Garden ---

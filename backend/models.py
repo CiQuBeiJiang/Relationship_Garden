@@ -46,20 +46,36 @@ class Person(Base):
         return self.entries[0] if self.entries else None
 
     @property
+    def last_exchange(self):
+        """Latest letter or message in either direction; quick notes don't count."""
+        return next((e for e in self.entries if e.direction in ("in", "out")), None)
+
+    @property
     def days_since_last(self) -> int | None:
+        """Days since any contact, notes included (a note usually means you met or called)."""
         last = self.last_entry
         return (date.today() - last.date).days if last else None
 
     @property
+    def days_since_last_exchange(self) -> int | None:
+        last = self.last_exchange
+        return (date.today() - last.date).days if last else None
+
+    @property
+    def first_open_question(self) -> str | None:
+        return next((i.text for i in self.items if i.kind == "question" and not i.done), None)
+
+    @property
     def plant_state(self) -> str:
         """sprout | bud | bloom | thirsty | dormant, from the rhythm of exchanges only."""
-        last = self.last_entry
+        if self.last_entry is None:
+            return "sprout"
+        if self.days_since_last >= DORMANT_AFTER:
+            return "dormant"
+        last = self.last_exchange
         if last is None:
             return "sprout"
-        days = self.days_since_last
-        if days >= DORMANT_AFTER:
-            return "dormant"
-        if last.direction == "in" and days >= THIRSTY_AFTER:
+        if last.direction == "in" and self.days_since_last_exchange >= THIRSTY_AFTER:
             return "thirsty"
         exchanges = [e for e in self.entries if e.direction in ("in", "out")]
         if len(exchanges) < SPROUT_UNTIL:

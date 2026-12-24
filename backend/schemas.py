@@ -71,6 +71,9 @@ class PersonSummary(PersonBase):
     days_since_last: Optional[int] = None
     days_to_birthday: Optional[int] = None
     last_direction: Optional[str] = None
+    last_exchange_direction: Optional[str] = None
+    days_since_last_exchange: Optional[int] = None
+    first_open_question: Optional[str] = None
     entry_count: int = 0
     open_questions: int = 0
 
@@ -92,6 +95,7 @@ class TodayItem(BaseModel):
     person_name: str
     title: str
     detail: Optional[str] = None
+    tag: Optional[str] = None
 
 
 class GardenOut(BaseModel):

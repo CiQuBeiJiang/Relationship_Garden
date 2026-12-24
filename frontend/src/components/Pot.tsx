@@ -1,14 +1,13 @@
-const COLORS = { terracotta: '#E9A27A', pink: '#FFB5C8', blue: '#B9C8FF' } as const;
-export type PotColor = keyof typeof COLORS;
-export const POT_COLORS = Object.keys(COLORS) as PotColor[];
+import type { PotColor } from '../plants';
 
-/** Front-facing pot with a blank label area; the name tag sits on top of it. */
-export default function Pot({ color, width = 120 }: { color: PotColor; width?: number }) {
+/** Front-facing pot (423×270 image) with the name written on its blank label. */
+export default function Pot({ color, name, selected, width = 116 }: { color: PotColor; name: string; selected?: boolean; width?: number }) {
   return (
-    <svg width={width} height={width * 0.72} viewBox="0 0 120 86" aria-hidden="true"
-      stroke="#111" strokeWidth="2.5" strokeLinejoin="round">
-      <rect x="6" y="3" width="108" height="20" rx="6" fill={COLORS[color]} />
-      <path d="M14 23 H106 L96 83 H24 Z" fill={COLORS[color]} />
-    </svg>
+    <span className="relative block" style={{ width, height: width * 270 / 423 }}>
+      <img src={`/illustrations/pot-${color}.png`} alt="" aria-hidden="true" draggable={false} className="block h-full w-full select-none" />
+      <span className={`absolute left-[24%] right-[24%] top-[47%] flex h-[25%] items-center justify-center overflow-hidden rounded-md font-display text-[15px] leading-none ${selected ? 'bg-ink text-white' : ''}`}>
+        <span className="truncate px-1">{name}</span>
+      </span>
+    </span>
   );
 }
