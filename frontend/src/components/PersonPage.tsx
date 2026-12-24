@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, Pencil, Trash2 } from 'lucide-react';
 import { deleteEntry, deletePerson, getPerson, updatePerson, type PersonDetail } from '../api';
 import Plant from './Plant';
-import { STATE_LABEL, petalFor } from '../plants';
+import { STATE_LABEL } from '../plants';
 import FollowUpCard from './FollowUpCard';
 import Composer from './Composer';
 
@@ -12,7 +12,7 @@ const STAMP_BG = { in: 'bg-pink', out: 'bg-white', note: 'bg-sun' } as const;
 function statusLine(p: PersonDetail): string {
   const d = p.days_since_last;
   switch (p.plant_state) {
-    case 'thirsty': return `已经等了 ${d} 天啦`;
+    case 'thirsty': return `已 ${d} 天没有继续聊`;
     case 'bud': return d ? `${d} 天前回了，等 TA 的消息` : '今天回了，等 TA 的消息';
     case 'dormant': return `${d} 天没有往来了`;
     case 'bloom': return '往来很稳';
@@ -65,7 +65,7 @@ export default function PersonPage({ id }: { id: number }) {
       <div className="flex flex-col gap-6 lg:flex-row">
         <aside className="flex flex-col gap-3.5 rounded-[28px] border-2 border-ink bg-pink p-6 shadow-hard-lg lg:w-[300px] lg:shrink-0 lg:self-start">
           <div className="flex h-[190px] items-end justify-center overflow-hidden rounded-[20px] border-2 border-ink bg-sky-deep">
-            <Plant state={p.plant_state} petal={petalFor(p.id)} size={120} />
+            <span className="pb-1"><Plant state={p.plant_state} scale={170} /></span>
           </div>
           <h1 className="font-display text-[44px] leading-none">{p.name}</h1>
           <p className="text-[15px] font-bold">{[p.circle, p.location].filter(Boolean).join(' · ') || '　'}</p>
@@ -80,13 +80,17 @@ export default function PersonPage({ id }: { id: number }) {
         </aside>
 
         <section className="flex min-w-0 flex-1 flex-col gap-[18px]">
+          <div className="grid gap-[18px] md:grid-cols-2">
+            <FollowUpCard personId={p.id} kind="question" title="待回复的问题" bg="bg-sun" items={byKind('question')} onChange={load} />
+            <FollowUpCard personId={p.id} kind="promise" title="我的承诺" bg="bg-peri" items={byKind('promise')} onChange={load} />
+          </div>
           {latest ? (
-            <article className="sticker flex flex-col gap-2.5 bg-white px-6 py-5">
+            <article className="flex flex-col gap-2.5 rounded-3xl border-[1.5px] border-ink bg-white px-6 py-5">
               <div className="flex items-center gap-2.5">
                 <span className="rounded-lg bg-ink px-2.5 py-1 text-xs font-bold text-white">
                   {latest.date.slice(5).replace('-', '/')} {latest.direction === 'in' ? '来信' : latest.direction === 'out' ? '你写的' : '随手记'}
                 </span>
-                {p.plant_state === 'thirsty' && <span className="text-[13px] font-bold text-alert">{statusLine(p)}</span>}
+                <span className="text-[13px] font-bold">最近的近况</span>
               </div>
               <p className="text-[15px] leading-loose">{latest.summary || '（没有摘要）'}</p>
             </article>
@@ -97,11 +101,7 @@ export default function PersonPage({ id }: { id: number }) {
             </article>
           )}
 
-          <div className="grid gap-[18px] md:grid-cols-2">
-            <FollowUpCard personId={p.id} kind="question" title="TA 问你" bg="bg-sun" items={byKind('question')} onChange={load} />
-            <FollowUpCard personId={p.id} kind="promise" title="你答应过" bg="bg-peri" items={byKind('promise')} onChange={load} />
-          </div>
-          <FollowUpCard personId={p.id} kind="topic" title="下次可以聊" bg="bg-white" items={byKind('topic')} onChange={load} />
+          <FollowUpCard personId={p.id} kind="topic" title="回信灵感" bg="bg-white" primary={false} items={byKind('topic')} onChange={load} />
 
           <Composer personId={p.id} name={p.name} onSaved={onSaved} />
         </section>

@@ -61,7 +61,7 @@ def today_items(people: list[models.Person]) -> list[schemas.TodayItem]:
         first_q = next((i.text for i in p.items if i.kind == "question" and not i.done), None)
         if s == "thirsty":
             out.append(schemas.TodayItem(kind="water", person_id=p.id, person_name=p.name,
-                                         title=f"{p.name} 等了 {days} 天", detail=first_q))
+                                         title=f"和 {p.name} 已 {days} 天没有继续聊", detail=first_q and f"TA 问：{first_q}"))
         elif s == "sprout" and p.last_entry and p.last_entry.direction == "in":
             out.append(schemas.TodayItem(kind="sprout", person_id=p.id, person_name=p.name,
                                          title=f"回 {p.name}", detail=f"{days} 天前来信" if days else "今天来信"))

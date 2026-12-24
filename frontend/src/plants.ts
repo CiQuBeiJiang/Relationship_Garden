@@ -8,5 +8,12 @@ export const STATE_LABEL: Record<PlantState, string> = {
   dormant: '休眠',
 };
 
-const PETALS = ['#FFB5C8', '#B9C8FF', '#FF8FAB', '#FFD166', '#A8E6CF'];
-export const petalFor = (id: number) => PETALS[id % PETALS.length];
+export const STATE_HINT: Record<PlantState, string> = {
+  sprout: '刚认识',
+  bud: '等 TA 回复',
+  bloom: '往来很稳',
+  thirsty: 'TA 的消息还没回',
+  dormant: '很久没联系',
+};
+
+export const STATES: PlantState[] = ['sprout', 'bud', 'bloom', 'thirsty', 'dormant'];

@@ -52,12 +52,19 @@ export default function Composer({ personId, name, onSaved }: Props) {
         placeholder={mode === 'in' ? `粘贴 ${name} 的来信…` : mode === 'out' ? '（可选）粘贴你写的信' : '写一句话…'}
         className="field resize-y leading-relaxed" />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="flex items-center gap-2 text-sm font-medium">
-          <input type="checkbox" checked={keep} onChange={e => setKeep(e.target.checked)} className="h-5 w-5 accent-ink" />
-          保存原文（默认只留 AI 摘要）
-        </label>
+        <fieldset className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
+          <legend className="sr-only">保存什么</legend>
+          <label className="flex items-center gap-2">
+            <input type="radio" name="keep" checked={!keep} onChange={() => setKeep(false)} className="h-4 w-4 accent-ink" />
+            只保存整理后的内容
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="radio" name="keep" checked={keep} onChange={() => setKeep(true)} className="h-4 w-4 accent-ink" />
+            同时保存原文
+          </label>
+        </fieldset>
         <button type="submit" className="btn bg-leaf" disabled={!canSave || saving}>
-          {saving ? '正在读…' : mode === 'out' && !text.trim() ? '记一笔：已回复' : '收进花园'}
+          {saving ? '正在整理…' : mode === 'out' && !text.trim() ? '记一笔：已回复' : mode === 'in' ? '让 AI 整理' : '收进花园'}
         </button>
       </div>
     </form>
