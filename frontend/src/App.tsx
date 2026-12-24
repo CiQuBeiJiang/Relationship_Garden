@@ -1,103 +1,86 @@
-import { useState } from 'react';
-import { SettingsProvider, useSettings } from './contexts/SettingsContext';
-import { Leaf, Mail, PenTool, Settings, X, Globe, Palette } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import Dashboard from './components/Dashboard';
-import Roster from './components/Roster';
-import Manage from './components/Manage';
+import { useCallback, useEffect, useState } from 'react';
+import { Plus } from 'lucide-react';
+import { getGarden, type Garden } from './api';
+import Home from './components/Home';
+import Shelf from './components/Shelf';
+import AddPersonDialog from './components/AddPersonDialog';
+import PasteDialog from './components/PasteDialog';
 
-function MainApp() {
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'roster' | 'manage'>('dashboard');
-  const [showSettings, setShowSettings] = useState(false);
-  const { t, language, setLanguage, theme, setTheme } = useSettings();
+type Route = { page: 'home' } | { page: 'shelf'; personId: number | null; reply?: boolean };
 
-  return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#E7F5E9] via-[#D0E8D5] to-[#E0F2F1] flex flex-col items-center overflow-x-hidden">
-      {/* Centered Glass Navigation */}
-      <nav className="relative z-50 glass-nav mt-8 w-11/12 max-w-4xl rounded-2xl p-2 mb-8 flex justify-between items-center px-4">
-        <div className="text-botanical-text font-bold flex items-center gap-2">
-          <Leaf className="text-botanical-accent1" /> {t('nav.title')}
-        </div>
-        <div className="flex gap-2">
-          <button
-            onClick={() => setActiveTab('dashboard')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl transition ${activeTab === 'dashboard' ? 'bg-botanical-accent1 text-white shadow-md' : 'text-botanical-text hover:bg-black/5'}`}>
-            <Leaf size={18} /> {t('nav.dashboard')}
-          </button>
-          <button
-            onClick={() => setActiveTab('roster')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl transition ${activeTab === 'roster' ? 'bg-botanical-accent1 text-white shadow-md' : 'text-botanical-text hover:bg-black/5'}`}>
-            <Mail size={18} /> {t('nav.roster')}
-          </button>
-          <button
-            onClick={() => setActiveTab('manage')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl transition ${activeTab === 'manage' ? 'bg-botanical-accent1 text-white shadow-md' : 'text-botanical-text hover:bg-black/5'}`}>
-            <PenTool size={18} /> {t('nav.manage')}
-          </button>
-
-          <div className="w-px h-6 bg-botanical-text/20 self-center mx-1"></div>
-
-          <button
-            onClick={() => setShowSettings(true)}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl transition text-botanical-text hover:bg-black/5 hover:text-botanical-accent1"
-            title={t('nav.settings')}>
-            <Settings size={20} />
-          </button>
-        </div>
-      </nav>
-
-      {/* Main Content Area */}
-      <main className="w-11/12 max-w-4xl flex-grow mb-16 relative">
-        {activeTab === 'dashboard' && <Dashboard />}
-        {activeTab === 'roster' && <Roster />}
-        {activeTab === 'manage' && <Manage />}
-      </main>
-
-      {/* Settings Modal */}
-      <AnimatePresence>
-        {showSettings && (
-          <motion.div
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[200] flex items-center justify-center bg-black/20 backdrop-blur-sm p-4"
-            onClick={() => setShowSettings(false)}
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="glass-card w-full max-w-md p-8 relative shadow-2xl"
-              onClick={e => e.stopPropagation()}
-            >
-              <button onClick={() => setShowSettings(false)} className="absolute top-4 right-4 text-botanical-text"><X size={20} /></button>
-              <h2 className="text-2xl font-bold flex items-center gap-2 mb-8 text-botanical-text"><Settings className="text-botanical-accent1" /> {t('settings.title')}</h2>
-
-              <div className="space-y-6">
-                <div>
-                  <h3 className="font-semibold flex items-center gap-2 text-sm opacity-80 mb-3"><Globe size={16} /> {t('settings.lang')}</h3>
-                  <div className="flex bg-white/40 rounded-lg p-1">
-                    <button onClick={() => setLanguage('zh')} className={`flex-1 py-2 text-center text-sm font-bold rounded-md transition ${language === 'zh' ? 'bg-botanical-accent1 text-white shadow' : 'hover:bg-white/50'}`}>中文</button>
-                    <button onClick={() => setLanguage('en')} className={`flex-1 py-2 text-center text-sm font-bold rounded-md transition ${language === 'en' ? 'bg-botanical-accent1 text-white shadow' : 'hover:bg-white/50'}`}>English</button>
-                  </div>
-                </div>
-
-                <div>
-                  <h3 className="font-semibold flex items-center gap-2 text-sm opacity-80 mb-3"><Palette size={16} /> {t('settings.theme')}</h3>
-                  <div className="flex bg-white/40 rounded-lg p-1">
-                    <button onClick={() => setTheme('botanical')} className={`flex-1 py-2 text-center text-sm font-bold rounded-md transition ${theme === 'botanical' ? 'bg-botanical-accent2 text-white shadow' : 'hover:bg-white/50'}`}>{t('settings.theme_botanical')}</button>
-                    <button onClick={() => setTheme('dark_forest')} className={`flex-1 py-2 text-center text-sm font-bold rounded-md transition ${theme === 'dark_forest' ? 'bg-botanical-accent2 text-white shadow' : 'hover:bg-white/50'}`}>{t('settings.theme_dark')}</button>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
+// Hash router: #/ (today), #/shelf, #/shelf/3 (shelf with a person open), #/shelf/3/reply (preparing a reply).
+function readRoute(): Route {
+  const h = window.location.hash;
+  const m = h.match(/^#\/(?:shelf|people)\/(\d+)(\/reply)?/);
+  if (m) return { page: 'shelf', personId: Number(m[1]), reply: Boolean(m[2]) };
+  if (h.startsWith('#/shelf')) return { page: 'shelf', personId: null };
+  return { page: 'home' };
 }
 
+const openPerson = (id: number) => { window.location.hash = `#/shelf/${id}`; };
+
 export default function App() {
+  const [route, setRoute] = useState<Route>(readRoute);
+  const [data, setData] = useState<Garden | null>(null);
+  const [error, setError] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [pasting, setPasting] = useState(false);
+
+  const load = useCallback(() => {
+    getGarden().then(d => { setData(d); setError(false); }).catch(() => setError(true));
+  }, []);
+  useEffect(load, [load]);
+  useEffect(() => {
+    const onHash = () => setRoute(readRoute());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  const tab = (href: string, label: string, active: boolean) => (
+    <a href={href} aria-current={active ? 'page' : undefined}
+      className={`rounded-full border-2 border-ink px-5 py-2 text-[15px] font-bold no-underline ${active ? 'bg-ink text-white' : 'bg-white text-ink'}`}>
+      {label}
+    </a>
+  );
+
   return (
-    <SettingsProvider>
-      <MainApp />
-    </SettingsProvider>
+    <div className="mx-auto flex max-w-[1280px] flex-col gap-7 px-5 py-8 sm:px-12">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-5">
+          <span className="font-display text-[34px] leading-none">关系园丁</span>
+          <nav aria-label="页面" className="flex gap-2">
+            {tab('#/', '今天', route.page === 'home')}
+            {tab('#/shelf', '置物架', route.page === 'shelf')}
+          </nav>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <button type="button" className="btn bg-white" onClick={() => setAdding(true)}>
+            <Plus size={18} strokeWidth={3} aria-hidden="true" /> 联系人
+          </button>
+          <button type="button" className="btn bg-sun" onClick={() => setPasting(true)} disabled={!data?.people.length}>
+            <Plus size={18} strokeWidth={3} aria-hidden="true" /> 粘贴消息，让 AI 整理
+          </button>
+        </div>
+      </header>
+
+      {error && (
+        <div className="sticker bg-white p-6">
+          <p className="font-bold">连不上后端。</p>
+          <p className="mt-1 text-sm">先在 backend 目录运行 <code className="font-mono">uvicorn main:app --reload</code>，再刷新这个页面。</p>
+        </div>
+      )}
+
+      {data && route.page === 'home' && <Home data={data} onAdd={() => setAdding(true)} />}
+      {data && route.page === 'shelf' && <Shelf data={data} personId={route.personId} reply={route.reply ?? false} onChanged={load} onAdd={() => setAdding(true)} />}
+
+      {data && !data.ai_available && (
+        <p className="text-sm"><span className="chip bg-sun">AI 未配置：粘贴的内容会保存，但不会自动整理</span></p>
+      )}
+
+      <AddPersonDialog open={adding} onClose={() => setAdding(false)}
+        onCreated={id => { setAdding(false); load(); openPerson(id); }} />
+      <PasteDialog open={pasting} people={data?.people ?? []} onClose={() => setPasting(false)}
+        onSaved={id => { setPasting(false); load(); openPerson(id); }} />
+    </div>
   );
 }

@@ -1,41 +1,49 @@
+@import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700;900&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --color-botanical-bg: #E7F5E9;
-  --color-botanical-text: #1A3320;
-  --color-botanical-accent1: #2E7D32;
-  --color-botanical-accent2: #F06292;
-  --color-botanical-seal: #D32F2F;
-
-  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.05);
-  --shadow-card-hover: 0 8px 16px rgba(0, 0, 0, 0.1);
-  --shadow-wax-seal: inset 0 0 4px rgba(0, 0, 0, 0.4), 0 3px 6px rgba(0, 0, 0, 0.3);
-  --shadow-vintage: inset 0 0 40px rgba(139, 69, 19, 0.08);
+  --color-sky: #EAF6FF;
+  --color-sky-deep: #BFE6FF;
+  --color-ink: #111111;
+  --color-pink: #FFB5C8;
+  --color-rose: #FF8FAB;
+  --color-sun: #FFD166;
+  --color-peri: #B9C8FF;
+  --color-leaf: #6CCB8C;
+  --color-grass: #8CD9A8;
+  --color-alert: #B0284F;
+  --font-display: "ZCOOL KuaiLe", "Noto Sans SC", sans-serif;
+  --font-sans: "Noto Sans SC", system-ui, sans-serif;
+  --shadow-hard: 4px 4px 0 #111111;
+  --shadow-hard-lg: 5px 5px 0 #111111;
+  --shadow-hard-sm: 3px 3px 0 #111111;
 }
 
 @layer base {
   body {
-    @apply bg-botanical-bg text-botanical-text font-sans antialiased min-h-screen selection:bg-botanical-accent1 selection:text-white;
+    @apply bg-sky text-ink font-sans antialiased min-h-screen;
+  }
+  :focus-visible {
+    outline: 3px solid #111111;
+    outline-offset: 2px;
   }
 }
 
-.glass-nav {
-  @apply bg-white/40 backdrop-blur-md border-b border-white/20 shadow-sm sticky top-0 z-50;
+@layer components {
+  .sticker {
+    @apply border-2 border-ink rounded-3xl shadow-hard;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 min-h-11 px-5 border-2 border-ink rounded-2xl font-bold text-[15px] shadow-hard-sm transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50;
+  }
+  .chip {
+    @apply inline-flex items-center px-3 py-1 border-2 border-ink rounded-full bg-white text-[13px] font-bold;
+  }
+  .field {
+    @apply w-full border-2 border-ink rounded-2xl bg-white px-4 py-3 text-[15px] placeholder:text-[#5B6470];
+  }
 }
 
-.glass-card {
-  @apply bg-white/50 backdrop-blur-md border border-white/30 rounded-xl relative transition-all duration-300 shadow-card;
-}
-
-.glass-card:hover {
-  @apply -translate-y-1 shadow-card-hover;
-}
-
-.wax-seal {
-  @apply absolute -top-3 right-6 w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-lg bg-gradient-to-br from-botanical-seal to-red-900 border border-white/10 cursor-pointer shadow-wax-seal;
-}
-
-.vintage-paper {
-  @apply bg-[#FFF9E6] shadow-vintage;
-  background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
